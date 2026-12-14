@@ -1,2 +1,4 @@
-# 실행 파일 묶음은 저장소가 아니라 Releases 에 올린다
-dist/
+﻿# 편집기·OS 잡동사니
+Thumbs.db
+desktop.ini
+.DS_Store

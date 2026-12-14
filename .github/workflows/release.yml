@@ -1,0 +1,24 @@
+# v0.4.0 같은 태그를 올리면 releases/<태그>/ 폴더의 zip과 notes.md 로 GitHub Release 를 만든다.
+name: Release 만들기
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          dir="releases/$TAG"
+          test -f "$dir/notes.md"
+          gh release create "$TAG" "$dir"/*.zip --title "고스미 & 레써 $TAG" --notes-file "$dir/notes.md" --latest
