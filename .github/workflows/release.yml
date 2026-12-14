@@ -1,10 +1,15 @@
 # v0.4.0 같은 태그를 올리면 releases/<태그>/ 폴더의 zip과 notes.md 로 GitHub Release 를 만든다.
+# 이미 나온 버전의 releases/<태그>/ 파일을 고쳐 main 에 올리면 그 Release 의 파일과 설명을 바꿔 넣는다.
 name: Release 만들기
 
 on:
   push:
     tags:
       - "v*"
+    branches:
+      - main
+    paths:
+      - "releases/**"
 
 permissions:
   contents: write
@@ -14,7 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Release 만들기
+        with:
+          fetch-depth: 0
+      - name: 새 Release 만들기
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -22,3 +30,18 @@ jobs:
           dir="releases/$TAG"
           test -f "$dir/notes.md"
           gh release create "$TAG" "$dir"/*.zip --title "고스미 & 레써 $TAG" --notes-file "$dir/notes.md" --latest
+      - name: 이미 나온 Release 파일 바꿔 넣기
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          for tag in $(git diff --name-only "$BEFORE" HEAD -- releases | cut -d/ -f2 | sort -u); do
+            dir="releases/$tag"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag: 아직 Release 가 없음 (태그를 올리면 만들어짐)"; continue
+            fi
+            gh release upload "$tag" "$dir"/*.zip --clobber
+            gh release edit "$tag" --notes-file "$dir/notes.md"
+            echo "$tag: 파일 바꿔 넣음"
+          done
