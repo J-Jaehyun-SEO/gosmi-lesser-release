@@ -1,0 +1,3 @@
+version=0.4.0
+url=https://github.com/J-Jaehyun-SEO/gosmi-lesser-release/releases/latest
+note=고스미와 레써의 첫 공개 버전이에요
